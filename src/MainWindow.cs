@@ -40,6 +40,7 @@ namespace CatNest
         private string currentTab = "连点";
         private readonly string[] tabNames = { "连点", "宏录制", "工具箱", "图片", "外观" };
         private Color accent = (Color)ColorConverter.ConvertFromString("#d1447a");
+        private const string RepoUrl = "https://github.com/is-elaina/maowo";
 
         private TextBox tbInterval, tbRandMin, tbRandMax, tbHold, tbTimes, tbRx, tbRy, tbFx, tbFy;
         private CheckBox ckRandomInterval, ckLimitTimes, ckRandomPos, ckFixedPos, ckHideOnPlay, ckBeep;
@@ -192,6 +193,24 @@ namespace CatNest
         {
             TextBlock t = Text(text, size, bold ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4a2f3c")) :
                 new SolidColorBrush((Color)ColorConverter.ConvertFromString("#9c7585")), bold);
+            Put(parent, t, x, y);
+            return t;
+        }
+
+        private TextBlock Link(Canvas parent, double x, double y, string text, string url, double size)
+        {
+            TextBlock t = Text(text, size, new SolidColorBrush(accent), false);
+            t.TextDecorations = TextDecorations.Underline;
+            t.Cursor = Cursors.Hand;
+            t.ToolTip = url;
+            t.MouseLeftButtonUp += delegate
+            {
+                try
+                {
+                    Process.Start(new ProcessStartInfo { FileName = url, UseShellExecute = true });
+                }
+                catch (Exception ex) { MessageBox.Show(ex.Message, "打开链接失败"); }
+            };
             Put(parent, t, x, y);
             return t;
         }
@@ -468,10 +487,11 @@ namespace CatNest
             Label(c, 16, 40, "猫窝 · 工具箱", 14, true);
             Label(c, 16, 70, "连点 / 宏录制 / 图片 / 外部工具 / 壁纸", 10, false);
             Label(c, 16, 92, "C# / WPF 重写，免 Python，纯用户态操作。", 10, false);
-            Label(c, 16, 126, "卸载：Windows 设置 → 应用 → 猫窝，", 9, false);
-            Label(c, 16, 146, "或开始菜单「猫窝」里的「卸载猫窝」。", 9, false);
-            Label(c, 16, 180, "纯个人发癫创作 · 禁止商用、倒卖", 9, false);
-            Btn(c, 250, 164, 124, 34, "卸载猫窝", delegate { ShowInAppUninstall(); }, false, 11);
+            Label(c, 16, 122, "卸载：Windows 设置 → 应用 → 猫窝，", 9, false);
+            Label(c, 16, 142, "或开始菜单「猫窝」里的「卸载猫窝」。", 9, false);
+            Label(c, 16, 170, "纯个人发癫创作 · 禁止商用、倒卖", 9, false);
+            Link(c, 16, 188, "仓库：github.com/is-elaina/maowo", RepoUrl, 9);
+            Btn(c, 250, 156, 124, 34, "卸载猫窝", delegate { ShowInAppUninstall(); }, false, 11);
         }
 
         private void BuildGalleryPage()
