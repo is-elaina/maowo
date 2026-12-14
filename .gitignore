@@ -1,0 +1,16 @@
+# 编译输出
+src/build/
+build/
+
+# 运行时数据（配置、宏、提示音、自定义壁纸与图标）
+data/
+
+# 编译中间文件
+*.pdb
+*.obj
+*.cache
+
+# 系统文件
+Thumbs.db
+desktop.ini
+.DS_Store
