@@ -63,7 +63,7 @@ namespace CatNestInstaller
                 Width = 370,
                 Height = 30,
                 FontSize = 12,
-                Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "猫窝"),
+                Text = @"D:\maowo",
                 VerticalContentAlignment = VerticalAlignment.Center
             };
             Put(root, pathBox, 30, 138);
@@ -74,7 +74,7 @@ namespace CatNestInstaller
                 Forms.FolderBrowserDialog dialog = new Forms.FolderBrowserDialog();
                 dialog.SelectedPath = pathBox.Text;
                 if (dialog.ShowDialog() == Forms.DialogResult.OK)
-                    pathBox.Text = Path.Combine(dialog.SelectedPath, "猫窝");
+                    pathBox.Text = Path.Combine(dialog.SelectedPath, "maowo");
             };
             desktopCheck = new CheckBox { Content = "创建桌面快捷方式", IsChecked = true, FontSize = 12, Foreground = desc.Foreground };
             Put(root, desktopCheck, 30, 184);
