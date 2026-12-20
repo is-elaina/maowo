@@ -2,7 +2,7 @@
 
 一个自用的 Windows 桌面小工具集，C# / WPF 编写，单个 exe，基于系统自带的 .NET Framework 4.x，不需要 Python 或额外运行时。
 
-包含**连点器**、**宏录制**、**工具箱**（Geek / 7-Zip 快捷启动、截图）、**二次元图片**（在线图源、全屏看图、保存图片）、**外观**（壁纸、透明度、亮度、模糊、图标）五个页面。
+包含**连点器**、**宏录制**、**工具箱**（Geek / 7-Zip 快捷启动、截图、音频解密）、**二次元图片**（在线图源、全屏看图、保存图片）、**外观**（壁纸、透明度、亮度、模糊、图标）五个页面。
 
 ## 功能一览
 
@@ -24,6 +24,11 @@
 - 随包内置 Geek Uninstaller 1.6.0.200 与 7-Zip 26.05 ZS，也可手动指定外部版本
 - 区域截图 / 全屏截图，保存到 `图片\猫窝截图`
 - 安装版会创建「猫窝 7-Zip」轻量右键菜单，不注册系统级 DLL
+- **音频解密**：工具箱「快捷入口」里的「音频解密」按钮，点开即内置「音乐解密工具」的图形界面
+  - 支持网易云 `ncm/uc`、QQ 音乐 `qmc/mflac/mgg/tkm/cache`、酷狗 `kgm/kgma/vpr`、酷我 `kwm`、虾米 `xm`、咪咕 `mg3d`、汽水音乐 CENC `m4a/mp4`
+  - 已随包内置 Python 3.12 运行时（`tools\musicdec\runtime`），不需要另外装 Python
+  - 转码成 mp3 / flac / m4a 等需要 `ffmpeg.exe`，把它放进 `tools\musicdec` 即可；只解密不转码不需要 ffmpeg
+  - 也可在 `data\settings.json` 的 `DecryptDir` 指向你自己那份完整的「音乐解密工具」目录
 
 ### 图片
 - 在线随机获取二次元插画，点「换一张」自由更换
@@ -53,7 +58,8 @@ catnest-toolbox/
 │  ├─ assets/              图标、默认壁纸
 │  ├─ installer_src/       安装器源码
 │  ├─ tests/               冒烟 / 集成测试源码
-│  └─ tools/               随包内置的 Geek 与 7-Zip
+│  └─ tools/               随包内置的 Geek、7-Zip 与音乐解密工具（py 源码）
+│     └─ musicdec/runtime/ Python 3.12 运行时，体积大，未纳入 git（见下方说明）
 └─ release/                已编译好的发布包
    ├─ 猫窝_安装_v1.0.exe
    ├─ 猫窝_便携版.zip
@@ -94,3 +100,5 @@ cd src
 ## 说明
 
 纯个人发癫创作，**禁止商用、禁止倒卖**。按现状提供，不对第三方图源可用性、内置 Geek / 7-Zip 的授权与适用性作任何担保。内置的 7-Zip 遵循其自身 License（见 `src\tools\7z\License.txt`），Geek Uninstaller 版权归原作者所有。
+
+`src\tools\musicdec` 内的「音乐解密工具」（`music_unlock.py` / `music_unlock_gui.py`）为第三方开源工具，版权归原作者所有，此处仅作本地整合使用；`src\tools\musicdec\runtime`（Python 3.12 运行时，约 39 MB）体积过大未提交到仓库，自行编译时从 Release 的免安装包或 python.org 的 embeddable 包拷入即可，缺失时「音频解密」按钮会提示选择工具目录。

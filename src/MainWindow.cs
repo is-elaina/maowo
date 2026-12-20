@@ -25,6 +25,7 @@ namespace CatNest
         private Canvas rootCanvas;
         private Canvas contentHost;
         private Dictionary<string, Canvas> pages = new Dictionary<string, Canvas>();
+        private Dictionary<string, UIElement> pageHosts = new Dictionary<string, UIElement>();
         private Dictionary<string, Border> tabHighlights = new Dictionary<string, Border>();
         private Dictionary<string, TextBlock> tabTexts = new Dictionary<string, TextBlock>();
         private List<Border> cards = new List<Border>();
@@ -344,9 +345,28 @@ namespace CatNest
         {
             Canvas page = new Canvas { Width = 900, Height = 430, Background = Brushes.Transparent };
             pages[name] = page;
+            pageHosts[name] = page;
             contentHost.Children.Add(page);
             return page;
         }
+
+        private Canvas NewScrollPage(string name, double height)
+        {
+            Canvas page = new Canvas { Width = 890, Height = height, Background = Brushes.Transparent };
+            ScrollViewer host = new ScrollViewer
+            {
+                Width = 900,
+                Height = 430,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Content = page
+            };
+            pages[name] = page;
+            pageHosts[name] = host;
+            contentHost.Children.Add(host);
+            return page;
+        }
+
 
         private void BuildClickPage()
         {
@@ -482,6 +502,7 @@ namespace CatNest
             Btn(c, 190, 44, 176, 34, "数据目录", delegate { OpenDir(Common.DataDir); }, false, 10);
             Btn(c, 16, 86, 176, 34, "宏目录", delegate { OpenDir(Common.MacroDir); }, false, 10);
             Btn(c, 190, 86, 176, 34, "随机图片", delegate { SwitchTab("图片"); }, false, 10);
+            Btn(c, 16, 128, 350, 34, "音频解密", delegate { OpenDecryptGui(); }, true, 11);
 
             c = Card(page, 458, 198, 410, 212, "关于");
             Label(c, 16, 40, "猫窝 · 工具箱", 14, true);
@@ -642,9 +663,10 @@ namespace CatNest
             for (int i = 0; i < tabNames.Length; i++)
             {
                 string name = tabNames[i];
+                double stride = 820.0 / tabNames.Length;
                 Border slot = new Border
                 {
-                    Width = 164,
+                    Width = stride,
                     Height = 56,
                     Background = Brushes.Transparent,
                     Cursor = Cursors.Hand
@@ -665,7 +687,7 @@ namespace CatNest
                 slot.Child = grid;
                 string captured = name;
                 slot.MouseLeftButtonUp += delegate { SwitchTab(captured); };
-                Put(inner, slot, 8 + i * 164, 0);
+                Put(inner, slot, 8 + i * stride, 0);
                 tabHighlights[name] = highlight;
                 tabTexts[name] = text;
             }
@@ -694,7 +716,7 @@ namespace CatNest
         private void SwitchTab(string name)
         {
             currentTab = name;
-            foreach (KeyValuePair<string, Canvas> p in pages)
+            foreach (KeyValuePair<string, UIElement> p in pageHosts)
                 p.Value.Visibility = p.Key == name ? Visibility.Visible : Visibility.Collapsed;
             RefreshTabs();
         }

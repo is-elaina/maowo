@@ -56,6 +56,7 @@ namespace CatNest
         public bool UseExternalSeven;
         public string GallerySource;
         public List<GalleryCustomSource> GalleryCustomSources;
+        public string DecryptDir;
 
         public Config()
         {
@@ -86,6 +87,7 @@ namespace CatNest
             SevenZipPath = "";
             GallerySource = "赫萝 · 横屏";
             GalleryCustomSources = new List<GalleryCustomSource>();
+            DecryptDir = "";
         }
     }
 

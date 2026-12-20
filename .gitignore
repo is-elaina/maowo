@@ -2,6 +2,9 @@
 src/build/
 build/
 
+# 内置音乐解密工具的 Python 运行时（约 39 MB，体积过大不提交；见 README 说明）
+src/tools/musicdec/runtime/
+
 # 运行时数据（配置、宏、提示音、自定义壁纸与图标）
 data/
 

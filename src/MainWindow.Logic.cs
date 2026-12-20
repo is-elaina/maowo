@@ -917,6 +917,63 @@ namespace CatNest
             RefreshToolPaths();
         }
 
+        // ── 音频解密（调用内置「音乐解密工具」图形界面）──────────────
+        private string DecryptRoot()
+        {
+            if (!string.IsNullOrEmpty(cfg.DecryptDir) &&
+                File.Exists(Path.Combine(cfg.DecryptDir, "music_unlock_gui.py")))
+                return cfg.DecryptDir;
+            return Path.Combine(Common.BaseDir, "tools", "musicdec");
+        }
+
+        private void OpenDecryptGui()
+        {
+            string root = DecryptRoot();
+            string gui = Path.Combine(root, "music_unlock_gui.py");
+            if (!File.Exists(gui))
+            {
+                MessageBox.Show("没找到内置的「音乐解密工具」，请重新安装猫窝，或指定工具所在文件夹。", "解密组件缺失");
+                using (Forms.FolderBrowserDialog dialog = new Forms.FolderBrowserDialog())
+                {
+                    dialog.Description = "选择「音乐解密工具」文件夹（内有 music_unlock_gui.py）";
+                    if (dialog.ShowDialog() != Forms.DialogResult.OK) return;
+                    if (!File.Exists(Path.Combine(dialog.SelectedPath, "music_unlock_gui.py")))
+                    {
+                        MessageBox.Show("这个文件夹里没有 music_unlock_gui.py。", "目录不对");
+                        return;
+                    }
+                    cfg.DecryptDir = dialog.SelectedPath;
+                    Common.Save(cfg);
+                    root = dialog.SelectedPath;
+                    gui = Path.Combine(root, "music_unlock_gui.py");
+                }
+            }
+
+            string pythonw = Path.Combine(root, "runtime", "python", "pythonw.exe");
+            string python = Path.Combine(root, "runtime", "python", "python.exe");
+            if (!File.Exists(pythonw) && !File.Exists(python))
+            {
+                MessageBox.Show("解密工具缺少 Python 运行时（runtime 文件夹），请重新安装猫窝或改用完整的免安装版。", "运行时不完整");
+                return;
+            }
+            try
+            {
+                ProcessStartInfo info = new ProcessStartInfo
+                {
+                    FileName = File.Exists(pythonw) ? pythonw : python,
+                    Arguments = "\"" + gui + "\"",
+                    WorkingDirectory = root,
+                    UseShellExecute = false
+                };
+                info.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
+                info.EnvironmentVariables["PYTHONUTF8"] = "1";
+                string ffmpeg = Path.Combine(root, "ffmpeg.exe");
+                if (File.Exists(ffmpeg)) info.EnvironmentVariables["FFMPEG_BINARY"] = ffmpeg;
+                Process.Start(info);
+            }
+            catch (Exception ex) { MessageBox.Show(ex.Message, "启动失败"); }
+        }
+
         private void OpenDir(string dir)
         {
             try
