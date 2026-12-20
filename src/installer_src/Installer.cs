@@ -198,17 +198,33 @@ namespace CatNestInstaller
             dynamic destNs = shell.NameSpace(unpack);
             if (zipNs == null || destNs == null) throw new Exception("系统无法读取安装载荷。");
             destNs.CopyHere(zipNs.Items(), 16);
-            for (int i = 0; i < 150; i++)
+            int lastCount = -1;
+            int stableRounds = 0;
+            for (int i = 0; i < 900; i++)
             {
-                if (File.Exists(Path.Combine(unpack, "猫窝.exe")) &&
+                bool keyReady = File.Exists(Path.Combine(unpack, "猫窝.exe")) &&
                     File.Exists(Path.Combine(unpack, "assets", "icon.ico")) &&
                     File.Exists(Path.Combine(unpack, "assets", "default_wallpaper.png")) &&
                     File.Exists(Path.Combine(unpack, "tools", "geek", "geek.exe")) &&
                     File.Exists(Path.Combine(unpack, "tools", "7z", "7zFM.exe")) &&
-                    File.Exists(Path.Combine(unpack, "tools", "7z", "7z.dll")))
+                    File.Exists(Path.Combine(unpack, "tools", "7z", "7z.dll"));
+                if (keyReady)
                 {
-                    Thread.Sleep(500);
-                    return;
+                    int count = Directory.GetFiles(unpack, "*", SearchOption.AllDirectories).Length;
+                    if (count == lastCount)
+                    {
+                        stableRounds++;
+                        if (stableRounds >= 10)
+                        {
+                            Thread.Sleep(400);
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        stableRounds = 0;
+                        lastCount = count;
+                    }
                 }
                 Thread.Sleep(200);
             }
