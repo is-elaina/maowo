@@ -1,36 +1,35 @@
-﻿音乐解密工具（Windows 免安装版，内置 Python 运行环境）
+﻿音乐解密工具（猫窝内置版 · 命令行核心 + 猫窝原生界面）
 ============================================================
 
 一、怎么用
-1. 把整个压缩包解压到一个文件夹（不要只解压 exe 出来单独运行，必须保留 runtime 文件夹）。
-2. 双击「音乐解密工具.exe」即可打开图形界面，电脑上不需要安装 Python，也不需要安装 ffmpeg，更不用联网。
-3. 如果电脑提示“Windows 已保护你的电脑”或杀毒软件误报（本程序没有购买数字签名）：
-   点“更多信息”→“仍要运行”；或者直接双击备用的「启动音乐解密工具.bat」。
-4. 添加文件（支持一次多选、添加整个文件夹、拖拽到窗口）、选输出目录和输出格式/品质，点“开始解密”。
+· 猫窝 →「工具箱」→ 快捷入口 →「音频解密」，直接打开猫窝自带的解密窗口（原生 WPF 界面）。
+· 添加文件 / 添加文件夹 → 选输出目录和输出格式/品质 → 点「开始解密」即可。
+· 本目录也保留命令行版 music_unlock.py，用法见 README.md（`python music_unlock.py -h`）。
 
-二、能解密哪些格式
-· 网易云音乐：.ncm、.uc（含损坏的 bad.ncm）
+二、运行环境（随猫窝内置，无需另装 Python）
+· runtime\python   —— 精简版 Python 3.8.10 运行时（x64，约 10.1 MB），给 64 位猫窝进程用
+· runtime\python32 —— 精简版 Python 3.8.10 运行时（x86，约 9.9 MB），给 32 位猫窝进程用
+  猫窝会按自身进程位数自动选择；两套都带微软签名的 UCRT（ucrtbase.dll + api-ms-win-crt-*.dll），
+  Windows 7 不需要另装 KB2999226。
+· 选 Python 3.8.10 是因为它是官方最后一个支持 Windows 7 的版本（3.9+ 要求 Win8.1+）。
+· 已去掉窗口用不到的 tkinter / tcl-tk / ssl / sqlite / bz2 / lzma 等模块。
+· Windows 7 需要 SP1 和微软补丁 KB2533623；运行时起不来时，解密窗口会在该文件状态里给出中文原因，
+  而不是只显示一个退出码。
+· 转码成 mp3 / flac / m4a 等需要 ffmpeg.exe，为了控制体积本包不再内置；把它放进本目录
+  （tools\musicdec\）即可。只解密不转码不需要 ffmpeg。
+
+三、能解密哪些格式
+· 网易云音乐：.ncm、.uc
 · QQ 音乐：QMCv1 / QMCv2（.qmcflac/.qmcogg/.qmc0/.qmc3/.qmc2/.mflac/.mgg）、QTag、.tkm、.cache 等
 · 酷狗音乐：.kgm、.kgma、.vpr
 · 酷我音乐：.kwm
 · 虾米音乐：.xm
 · 咪咕音乐：.mg3d
-· 汽水音乐：CENC 加密 MP4/M4A（需要填写 PlayAuth 或密钥；界面里有“汽水音乐在线取歌/电脑版缓存解密”对话框）
+· 汽水音乐：CENC 加密 MP4/M4A（需要 PlayAuth 或密钥）
+另有独立免安装版（带 tkinter 图形界面，x64 与 32 位各一份），见发布目录里的
+「音乐解密工具_Windows免安装版_x64.zip」和「..._32位.zip」。
 
-三、输出格式与品质
-· 输出格式：原格式（不转换）/ MP3 / WAV / FLAC / M4A(AAC) / AAC / OGG / OPUS
-· 输出品质：自动（保持源品质）/ 普通（≈128kbps）/ 高品（≈192kbps）/ 优品（≈320kbps）/ 无损（FLAC/WAV）
-· 添加文件后会自动识别源文件品质并显示在“品质”列；普通 mp3/flac/wav 等也能批量加入转换。
-· 把低音质选成高音质时会弹窗提醒：“低音质转成高品音质格式，音质不会提升，且文件占用会加大”，并列出涉及的每一个音乐文件。
-· 转码用的是压缩包内的 ffmpeg.exe（已内置，GPLv3 许可）。
-
-四、源码
-· music_unlock_gui.py —— 图形界面版完整源码（单文件，仅用 Python 标准库 + tkinter）
-· music_unlock.py    —— 命令行版完整源码
-· runtime\python    —— 已内置并精简的 Python 3.12 运行时（含 tkinter、tcl/tk）
-· README.md          —— 详细说明文档
-修改 .py 源码后直接重新双击「音乐解密工具.exe」即可生效（由内置 Python 运行）。
-
-五、许可与声明
+四、许可与声明
 本工具仅用于解密你本人合法获取的音乐文件，请勿用于传播侵权内容。
-内置组件：Python（PSF License）、Tcl/Tk（BSD 风格许可）、FFmpeg（GPLv3）的许可文本见 runtime\python\LICENSE.txt、runtime\python\tcl 及 ffmpeg 官方说明。
+music_unlock.py 为第三方开源工具，版权归原作者所有，此处仅作本地整合使用。
+内置组件：Python（PSF License）的许可文本见 runtime\python\LICENSE.txt。

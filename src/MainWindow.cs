@@ -95,6 +95,7 @@ namespace CatNest
         private BitmapSource wallpaperSource;
         private string wallpaperCacheKey;
         private DispatcherTimer lookTimer;
+        private DecryptWindow decryptWindow;
 
         public MainWindow()
         {

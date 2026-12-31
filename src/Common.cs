@@ -57,6 +57,9 @@ namespace CatNest
         public string GallerySource;
         public List<GalleryCustomSource> GalleryCustomSources;
         public string DecryptDir;
+        public string DecryptOut;
+        public bool DecryptRecursive;
+        public bool DecryptOverwrite;
 
         public Config()
         {
@@ -88,13 +91,16 @@ namespace CatNest
             GallerySource = "赫萝 · 横屏";
             GalleryCustomSources = new List<GalleryCustomSource>();
             DecryptDir = "";
+            DecryptOut = "";
+            DecryptRecursive = true;
+            DecryptOverwrite = false;
         }
     }
 
     public static class Common
     {
         public const string AppName = "猫窝";
-        public const string Version = "1.0";
+        public const string Version = "1.1.1";
         public const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\猫窝";
         public static readonly string BaseDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
         public static readonly string DataDir = Path.Combine(BaseDir, "data");

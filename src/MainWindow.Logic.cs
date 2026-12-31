@@ -917,61 +917,77 @@ namespace CatNest
             RefreshToolPaths();
         }
 
-        // ── 音频解密（调用内置「音乐解密工具」图形界面）──────────────
+        // ── 音频解密（猫窝原生界面，解密交给 tools\musicdec\music_unlock.py）──
         private string DecryptRoot()
         {
             if (!string.IsNullOrEmpty(cfg.DecryptDir) &&
-                File.Exists(Path.Combine(cfg.DecryptDir, "music_unlock_gui.py")))
+                File.Exists(Path.Combine(cfg.DecryptDir, "music_unlock.py")))
                 return cfg.DecryptDir;
             return Path.Combine(Common.BaseDir, "tools", "musicdec");
         }
 
         private void OpenDecryptGui()
         {
+            if (decryptWindow != null)
+            {
+                try
+                {
+                    if (decryptWindow.IsLoaded)
+                    {
+                        if (decryptWindow.WindowState == WindowState.Minimized)
+                            decryptWindow.WindowState = WindowState.Normal;
+                        decryptWindow.Activate();
+                        return;
+                    }
+                }
+                catch { }
+                decryptWindow = null;
+            }
+
             string root = DecryptRoot();
-            string gui = Path.Combine(root, "music_unlock_gui.py");
-            if (!File.Exists(gui))
+            if (!File.Exists(Path.Combine(root, "music_unlock.py")))
             {
                 MessageBox.Show("没找到内置的「音乐解密工具」，请重新安装猫窝，或指定工具所在文件夹。", "解密组件缺失");
                 using (Forms.FolderBrowserDialog dialog = new Forms.FolderBrowserDialog())
                 {
-                    dialog.Description = "选择「音乐解密工具」文件夹（内有 music_unlock_gui.py）";
+                    dialog.Description = "选择「音乐解密工具」文件夹（内有 music_unlock.py）";
                     if (dialog.ShowDialog() != Forms.DialogResult.OK) return;
-                    if (!File.Exists(Path.Combine(dialog.SelectedPath, "music_unlock_gui.py")))
+                    if (!File.Exists(Path.Combine(dialog.SelectedPath, "music_unlock.py")))
                     {
-                        MessageBox.Show("这个文件夹里没有 music_unlock_gui.py。", "目录不对");
+                        MessageBox.Show("这个文件夹里没有 music_unlock.py。", "目录不对");
                         return;
                     }
                     cfg.DecryptDir = dialog.SelectedPath;
                     Common.Save(cfg);
                     root = dialog.SelectedPath;
-                    gui = Path.Combine(root, "music_unlock_gui.py");
                 }
             }
 
-            string pythonw = Path.Combine(root, "runtime", "python", "pythonw.exe");
-            string python = Path.Combine(root, "runtime", "python", "python.exe");
-            if (!File.Exists(pythonw) && !File.Exists(python))
+            string pythonDir = DecryptWindow.FindPythonDir(root);
+            if (pythonDir == null)
             {
-                MessageBox.Show("解密工具缺少 Python 运行时（runtime 文件夹），请重新安装猫窝或改用完整的免安装版。", "运行时不完整");
-                return;
-            }
-            try
-            {
-                ProcessStartInfo info = new ProcessStartInfo
+                // 手动指定的目录只放了脚本、没有运行时：回退到内置目录，别让入口直接卡死
+                string builtin = Path.Combine(Common.BaseDir, "tools", "musicdec");
+                string builtinDir = DecryptWindow.FindPythonDir(builtin);
+                if (File.Exists(Path.Combine(builtin, "music_unlock.py")) && builtinDir != null &&
+                    !string.Equals(Path.GetFullPath(builtin), Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase))
                 {
-                    FileName = File.Exists(pythonw) ? pythonw : python,
-                    Arguments = "\"" + gui + "\"",
-                    WorkingDirectory = root,
-                    UseShellExecute = false
-                };
-                info.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
-                info.EnvironmentVariables["PYTHONUTF8"] = "1";
-                string ffmpeg = Path.Combine(root, "ffmpeg.exe");
-                if (File.Exists(ffmpeg)) info.EnvironmentVariables["FFMPEG_BINARY"] = ffmpeg;
-                Process.Start(info);
+                    root = builtin;
+                    cfg.DecryptDir = "";
+                    Common.Save(cfg);
+                }
+                else
+                {
+                    MessageBox.Show("解密工具缺少 Python 运行时（runtime 文件夹），请重新安装猫窝。", "运行时不完整");
+                    return;
+                }
             }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "启动失败"); }
+
+            decryptWindow = new DecryptWindow(root, cfg);
+            decryptWindow.Owner = this;
+            decryptWindow.Closed += delegate { decryptWindow = null; };
+            decryptWindow.Show();
+            if (statusText != null) statusText.Text = "已打开音频解密界面";
         }
 
         private void OpenDir(string dir)

@@ -1,0 +1,51 @@
+音乐解密工具（Windows 免安装版，内置 Python 3.8.10 运行环境，支持 Win7 SP1 ~ Win11）
+================================================================================
+
+一、怎么用
+1. 把整个压缩包解压到一个文件夹（不要只解压 exe 出来单独运行，必须保留 runtime 文件夹）。
+2. 双击「音乐解密工具.exe」即可打开图形界面，电脑上不需要安装 Python，也不用联网。
+3. 如果电脑提示“Windows 已保护你的电脑”或杀毒软件误报（本程序没有购买数字签名）：
+   点“更多信息”→“仍要运行”；或者直接双击备用的「启动音乐解密工具.bat」。
+4. 添加文件（支持一次多选、添加整个文件夹、拖拽到窗口）、选输出目录和输出格式/品质，点“开始解密”。
+
+二、系统要求（Windows 7 用户必看）
+· 64 位系统用本包（x64）；32 位系统请用「音乐解密工具_Windows免安装版_32位」那个包。
+· Windows 7 必须先装好 Service Pack 1（SP1）和微软官方补丁 KB2533623（装完不用重启）。
+  缺 KB2533623 时双击会弹窗说明缺什么，不会静默闪退。
+· UCRT 运行库（ucrtbase.dll + api-ms-win-crt-*.dll，微软签名）已随包放在 runtime\python 里，
+  Windows 7 不需要另装 KB2999226。
+· Windows 8 / 8.1 / 10 / 11 直接双击即可（64 位系统用 x64 包，32 位系统用 32 位包）。
+· 启动前会先做一次隐藏自检：命令行运行「音乐解密工具.exe --check」，返回码 0 表示运行时自检通过，
+  2 表示不通过（会说明原因），方便排查。
+
+三、能解密哪些格式
+· 网易云音乐：.ncm、.uc（含损坏的 bad.ncm）
+· QQ 音乐：QMCv1 / QMCv2（.qmcflac/.qmcogg/.qmc0/.qmc3/.qmc2/.mflac/.mgg）、QTag、.tkm、.cache 等
+· 酷狗音乐：.kgm、.kgma、.vpr
+· 酷我音乐：.kwm
+· 虾米音乐：.xm
+· 咪咕音乐：.mg3d
+· 汽水音乐：CENC 加密 MP4/M4A（需要填写 PlayAuth 或密钥；界面里有“汽水音乐在线取歌/电脑版缓存解密”对话框）
+
+四、输出格式与品质
+· 输出格式：原格式（不转换）/ MP3 / WAV / FLAC / M4A(AAC) / AAC / OGG / OPUS
+· 输出品质：自动（保持源品质）/ 普通（≈128kbps）/ 高品（≈192kbps）/ 优品（≈320kbps）/ 无损（FLAC/WAV）
+· 添加文件后会自动识别源文件品质并显示在“品质”列；普通 mp3/flac/wav 等也能批量加入转换。
+· 把低音质选成高音质时会弹窗提醒：“低音质转成高品音质格式，音质不会提升，且文件占用会加大”，并列出涉及的每一个音乐文件。
+· 转码需要 ffmpeg：为缩小体积，本包不再内置 61 MB 的 ffmpeg.exe。需要转码时，把一个 Windows 版
+  ffmpeg.exe 放到本目录（与 音乐解密工具.exe 同级）即可；只解密、不转码不需要 ffmpeg。
+
+五、源码与内置组件
+· music_unlock_gui.py —— 图形界面版完整源码（单文件，仅用 Python 标准库 + tkinter）
+· music_unlock.py    —— 命令行版完整源码
+· 音乐解密工具.exe   —— 启动器（Go 1.20 编译，仅依赖 kernel32，Win7 兼容）：先自检内置运行时，
+                         再以隐藏窗口启动 runtime\python\pythonw.exe music_unlock_gui.py
+· runtime\python     —— 精简拼装的 Python 3.8.10 运行时（x64）
+                         （Windows 7 官方支持的最高 Python 版本；含 tkinter/tcl-tk、UCRT、vcruntime）
+· README.md          —— 详细说明文档
+修改 .py 源码后直接重新双击「音乐解密工具.exe」即可生效（由内置 Python 运行）。
+
+六、许可与声明
+本工具仅用于解密你本人合法获取的音乐文件，请勿用于传播侵权内容。
+内置组件：Python（PSF License）、Tcl/Tk（BSD 风格许可）的许可文本见 runtime\python\LICENSE.txt 与 runtime\python\tcl；
+ffmpeg 若自行放入，遵循其自身许可（GPLv3）。
